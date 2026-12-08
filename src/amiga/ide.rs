@@ -110,11 +110,11 @@
 //! consulted (`ROADMAP.md` §1); the listing above is rsemu's own recorder
 //! printing the bus cycles a running machine made.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

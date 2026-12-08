@@ -28,7 +28,7 @@ pub static AMIGA_A500: CatalogEntry = CatalogEntry {
     summary: "an Amiga 500's memory map: a 7.09 MHz 68000, chip RAM under the OVL overlay, the \
               $DFF000 custom-chip space, a Kickstart socket",
     media: &["kickstart", "df0", "ext"],
-    source: include_str!("../../../machines/amiga-a500.machine"),
+    source: include_str!("../../machines/amiga-a500.machine"),
 };
 
 /// A Commodore Amiga 600, when this build has the board classes and Gayle.
@@ -47,7 +47,7 @@ pub static AMIGA_A600: CatalogEntry = CatalogEntry {
     summary: "an Amiga 600: the A500's chipset with 1 MiB of chip RAM, Gayle, and an IDE hard \
               disk",
     media: &["kickstart", "hd0", "df0"],
-    source: include_str!("../../../machines/amiga-a600.machine"),
+    source: include_str!("../../machines/amiga-a600.machine"),
 };
 
 /// A Commodore Amiga 1200, when this build has the board classes and Gayle.
@@ -67,7 +67,7 @@ pub static AMIGA_A1200: CatalogEntry = CatalogEntry {
     summary: "an Amiga 1200: the AA chip set (Alice, Lisa) around a 68EC020, with 2 MiB of chip \
               RAM, Gayle, and an IDE hard disk",
     media: &["kickstart", "hd0", "df0"],
-    source: include_str!("../../../machines/amiga-a1200.machine"),
+    source: include_str!("../../machines/amiga-a1200.machine"),
 };
 
 /// A Commodore Amiga 3000, when this build has the board classes and SCSI.
@@ -86,7 +86,7 @@ pub static AMIGA_A3000: CatalogEntry = CatalogEntry {
     summary: "an Amiga 3000: a 68030 and a 68882, ECS, 2 MiB of chip RAM and 4 MiB of fast, and \
               a WD33C93A SCSI hard disk",
     media: &["kickstart", "hd0", "df0"],
-    source: include_str!("../../../machines/amiga-a3000.machine"),
+    source: include_str!("../../machines/amiga-a3000.machine"),
 };
 
 /// A Commodore Amiga 4000, when this build has the board classes and its IDE
@@ -106,7 +106,7 @@ pub static AMIGA_A4000: CatalogEntry = CatalogEntry {
     summary: "an Amiga 4000: a 68040, the AA chip set, 2 MiB of chip RAM with motherboard fast \
               RAM, and an IDE hard disk",
     media: &["kickstart", "hd0", "df0"],
-    source: include_str!("../../../machines/amiga-a4000.machine"),
+    source: include_str!("../../machines/amiga-a4000.machine"),
 };
 
 /// A Commodore Amiga 4000T, when this build has the board classes, its IDE
@@ -127,7 +127,7 @@ pub static AMIGA_A4000T: CatalogEntry = CatalogEntry {
     summary: "an Amiga 4000T: the A4000's 68040 and AA chip set with an NCR 53C710 SCSI I/O \
               processor on the motherboard as well as the IDE port",
     media: &["kickstart", "scsi0", "hd0", "df0"],
-    source: include_str!("../../../machines/amiga-a4000t.machine"),
+    source: include_str!("../../machines/amiga-a4000t.machine"),
 };
 
 /// A Commodore Amiga 500+, when this build has the board classes.
@@ -145,7 +145,7 @@ pub static AMIGA_A500PLUS: CatalogEntry = CatalogEntry {
     summary: "an Amiga 500+: the A500 with the Enhanced Chip Set (8375 Agnus, 8373 Denise) and \
               1 MiB of chip RAM",
     media: &["kickstart", "df0"],
-    source: include_str!("../../../machines/amiga-a500plus.machine"),
+    source: include_str!("../../machines/amiga-a500plus.machine"),
 };
 
 /// A Commodore Amiga CD32, when this build has the board classes and Akiko.
@@ -166,7 +166,7 @@ pub static AMIGA_CD32: CatalogEntry = CatalogEntry {
     summary: "an Amiga CD32: the AA chip set and a 68EC020 with 2 MiB of chip RAM, Akiko, a \
               CD-ROM drive and a joypad",
     media: &["kickstart", "ext", "cd0"],
-    source: include_str!("../../../machines/amiga-cd32.machine"),
+    source: include_str!("../../machines/amiga-cd32.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

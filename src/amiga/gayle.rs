@@ -187,11 +187,11 @@
 //! **No emulator source of any licence was consulted, no AROS source, and no
 //! Kickstart disassembly** (`ROADMAP.md` §1).
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};
@@ -798,7 +798,7 @@ impl MemOps for CiaWindow {
         if !attrs.debug {
             // The first write to either CIA negates it; only the first
             // changes anything (see the module documentation for why either).
-            let was = core::mem::replace(&mut self.0.regs.lock().ovl, false);
+            let was = ::core::mem::replace(&mut self.0.regs.lock().ovl, false);
             if was {
                 self.0.refresh_ovl();
             }

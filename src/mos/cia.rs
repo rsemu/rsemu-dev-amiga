@@ -121,11 +121,11 @@
 //!   floppy control lines and the parallel port. The model has pins; a board
 //!   decides what they mean.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{BusError, Error, Result};

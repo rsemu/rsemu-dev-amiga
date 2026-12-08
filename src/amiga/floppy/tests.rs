@@ -29,7 +29,7 @@ impl Rig {
         let custom = Custom::new(&Props::new()).expect("no properties");
         custom.bus().attach(paula.chip()).expect("attaches");
         drive.attach(paula.port());
-        let outs = core::array::from_fn(|i| {
+        let outs = ::core::array::from_fn(|i| {
             let src = WireId::new(50 + i as u64);
             let wire = Wire::builder()
                 .source(src)

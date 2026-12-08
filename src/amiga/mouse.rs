@@ -79,12 +79,12 @@
 //! byte with bit 0 left, bit 1 middle, bit 2 right, the RFB order the rest of
 //! `host::input` speaks.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{Error, Result};
@@ -449,7 +449,7 @@ pub mod mice {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of object holds that name.
+    /// [`crate::core::Error::Config`] if another kind of object holds that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Mouse>> {
         hosts.open(KIND, name, Mouse::new)
     }
@@ -513,7 +513,7 @@ pub mod mice {
         }))
     }
 
-    fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+    fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
         Some(sink(&Arc::clone(object).downcast::<Mouse>().ok()?))
     }
 }

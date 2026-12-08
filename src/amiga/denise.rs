@@ -227,13 +227,13 @@
 //! Amiga emulator the author is aware of is GPL, and AROS is MPL-derived; nor
 //! was any FPGA reimplementation of the chip set.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
@@ -2443,7 +2443,7 @@ impl Device for Denise {
 
     fn export(&self, which: ExportId) -> Option<Export> {
         (which == ExportId::AMIGA_VIDEO).then(|| {
-            Export::Opaque(Arc::clone(&self.video) as Arc<dyn core::any::Any + Send + Sync>)
+            Export::Opaque(Arc::clone(&self.video) as Arc<dyn ::core::any::Any + Send + Sync>)
         })
     }
 

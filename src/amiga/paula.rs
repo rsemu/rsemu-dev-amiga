@@ -258,14 +258,14 @@
 //! is released and the source says so by driving high, leaving the net's pull
 //! to decide.
 
+use ::core::any::Any;
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::any::Any;
-use core::fmt;
 
 use crate::core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
@@ -1503,7 +1503,10 @@ impl Shared {
             let before = state.ipl();
             state.run_to(target, &drives);
             self.publish(&state);
-            (before != state.ipl(), core::mem::take(&mut state.host_out))
+            (
+                before != state.ipl(),
+                ::core::mem::take(&mut state.host_out),
+            )
         };
         if !bytes.is_empty() {
             self.flush_host(bytes);

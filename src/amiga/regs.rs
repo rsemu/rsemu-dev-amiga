@@ -88,7 +88,7 @@
 //! turned into the word access the hardware makes by
 //! [`custom`](super::custom), whose documentation has the sources.
 
-use core::fmt;
+use ::core::fmt;
 
 /// Which chip answers at an address — a set, not a choice.
 ///
@@ -155,7 +155,7 @@ impl fmt::Display for ChipId {
     }
 }
 
-impl core::ops::BitOr for ChipId {
+impl ::core::ops::BitOr for ChipId {
     type Output = ChipId;
 
     fn bitor(self, rhs: ChipId) -> ChipId {
@@ -218,7 +218,7 @@ impl Access {
     }
 }
 
-impl core::ops::BitOr for Access {
+impl ::core::ops::BitOr for Access {
     type Output = Access;
 
     fn bitor(self, rhs: Access) -> Access {

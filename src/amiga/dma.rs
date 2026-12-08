@@ -75,8 +75,8 @@
 //!   blitter never steals a 68000 cycle, so `BLTPRI` is stored and read back
 //!   and does nothing.
 
+use ::core::fmt;
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::space::{AddressSpace, MemAttrs};
 use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};

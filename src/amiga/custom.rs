@@ -162,13 +162,13 @@
 //! was consulted (`ROADMAP.md` §1); every Amiga emulator the author is aware of
 //! is GPL and is off limits.
 
+use ::core::any::Any;
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::any::Any;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

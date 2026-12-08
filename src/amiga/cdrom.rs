@@ -315,7 +315,7 @@ impl Device for CdRom {
     fn export(&self, which: ExportId) -> Option<Export> {
         match which {
             ExportId::CD_DRIVE => Some(Export::Opaque(
-                Arc::new(self.port()) as Arc<dyn core::any::Any + Send + Sync>
+                Arc::new(self.port()) as Arc<dyn ::core::any::Any + Send + Sync>
             )),
             ExportId::REMOVABLE_MEDIA => Some(self.media().export()),
             _ => None,

@@ -96,7 +96,7 @@ impl Rig {
 
     /// Three wires on the level outputs, returned least significant first.
     fn ipl_wires(&self) -> [WireSource; 3] {
-        core::array::from_fn(|bit| {
+        ::core::array::from_fn(|bit| {
             let src = WireId::new(100 + bit as u64);
             let source = WireSource::new(Wire::builder().source(src).build_shared(), src);
             self.paula
@@ -294,7 +294,7 @@ impl IplWatch {
 
     /// Every level the pins have shown since the last call.
     fn take(&self) -> vec::Vec<u8> {
-        core::mem::take(&mut *self.seen.lock())
+        ::core::mem::take(&mut *self.seen.lock())
     }
 }
 

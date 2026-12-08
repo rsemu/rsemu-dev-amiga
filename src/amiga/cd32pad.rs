@@ -88,11 +88,11 @@
 //! lazily-advanced device and registers no event. A real 74LS165 is the same:
 //! combinational except for the clock somebody else drives.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{Error, Result};
@@ -357,7 +357,7 @@ pub mod pads {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of object holds that name.
+    /// [`crate::core::Error::Config`] if another kind of object holds that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Pad>> {
         hosts.open(KIND, name, Pad::new)
     }
@@ -414,7 +414,7 @@ pub mod pads {
         }))
     }
 
-    fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+    fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
         Some(sink(&Arc::clone(object).downcast::<Pad>().ok()?))
     }
 }

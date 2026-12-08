@@ -174,7 +174,7 @@ impl MemOps for Decoder {
             if self.lane.carries(at) {
                 // `attrs` unchanged, `debug` included: the chip decides what a
                 // debugger's read of its interrupt control register does.
-                target.read_bytes(select(at), core::slice::from_mut(byte), attrs)?;
+                target.read_bytes(select(at), ::core::slice::from_mut(byte), attrs)?;
             } else {
                 // Nothing drives this half of the bus.
                 *byte = attrs.bus;
@@ -188,7 +188,7 @@ impl MemOps for Decoder {
         for (i, byte) in src.iter().enumerate() {
             let at = offset.wrapping_add(i as u64);
             if self.lane.carries(at) {
-                target.write_bytes(select(at), core::slice::from_ref(byte), attrs)?;
+                target.write_bytes(select(at), ::core::slice::from_ref(byte), attrs)?;
             }
         }
         Ok(())

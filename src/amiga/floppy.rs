@@ -111,13 +111,13 @@
 //!   it, rather than a run that looked successful having quietly kept less than
 //!   the guest wrote.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
@@ -936,7 +936,7 @@ impl Device for Floppy {
         let written = self.shared.state.lock().take_written(true);
         self.shared.write_back(written);
         let medium = self.shared.medium.lock().clone();
-        let faults = core::mem::take(&mut *self.shared.faults.lock());
+        let faults = ::core::mem::take(&mut *self.shared.faults.lock());
         if let Some(e) = faults.error {
             return Err(e);
         }

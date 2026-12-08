@@ -144,13 +144,13 @@ pub mod slots;
 #[cfg(test)]
 mod tests;
 
+use ::core::any::Any;
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::any::Any;
-use core::fmt;
 
 use crate::core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind,
@@ -1125,7 +1125,7 @@ impl Shared {
                 };
                 st.run(self.std, target, &mut mem);
                 let pins = st.pins();
-                let actions = core::mem::take(&mut st.outbox);
+                let actions = ::core::mem::take(&mut st.outbox);
                 let arrived = st.position();
                 if let Some(leaving) = self.leaving(&actions, &arrived) {
                     // A line or a field is about to be handed to the video
@@ -1190,7 +1190,7 @@ impl Shared {
                                 start: *start,
                                 // Eight streams. Planes 7 and 8 are Alice's,
                                 // and an OCS or ECS part leaves them empty.
-                                planes: core::array::from_fn(|i| planes[i].as_slice()),
+                                planes: ::core::array::from_fn(|i| planes[i].as_slice()),
                             },
                         }),
                         Outward::Field { lof, raster } => {
