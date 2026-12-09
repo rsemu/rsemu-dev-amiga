@@ -1,5 +1,10 @@
 # rsemu-dev-amiga
 
+[![CI](https://github.com/rsemu/rsemu-dev-amiga/actions/workflows/ci.yml/badge.svg)](https://github.com/rsemu/rsemu-dev-amiga/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/rsemu-dev-amiga.svg)](https://crates.io/crates/rsemu-dev-amiga)
+[![docs.rs](https://img.shields.io/docsrs/rsemu-dev-amiga)](https://docs.rs/rsemu-dev-amiga)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Commodore Amiga chipset and boards for the rsemu emulator.
 
 Part of [rsemu](https://github.com/rsemu/rsemu), a multiplatform emulator in
