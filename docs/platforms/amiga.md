@@ -43,7 +43,7 @@ decided, what it had to leave open, and where each chip meets the others.
 | [*Amiga ROM Kernel Reference Manual: Devices*, 3rd edition](http://amigadev.elowar.com/read/ADCD_2.1/Devices_Manual_guide/node015B.html) (Commodore-Amiga Inc.), Appendix C | The floppy's track and sector layout, the MFM encoding and its odd/even split, and the boot block's type and checksum — what `src/dev/amiga/adf.rs` and `src/host/media/adf.rs` are written from. See *Disks* below for the one thing it leaves out |
 
 **Nothing else.** Every Amiga emulator the project is aware of is copyleft and
-is listed under *Deliberately excluded* in [`../README.md`](../README.md), and
+is listed under *Deliberately excluded* in [`../README.md`](https://github.com/rsemu/rsemu/blob/master/docs/README.md), and
 so is AROS's source: AROS is something rsemu may run, never something it reads.
 
 ## What the manual pins down
