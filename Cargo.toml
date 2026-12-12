@@ -38,6 +38,12 @@ rsemu-core = { version = "0.2", default-features = false }
 rsemu-cpu-m68k = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-storage = { version = "0.2", default-features = false }
 
+[dev-dependencies]
+# The board tests that take a real Kickstart load it through `rsemu-host`'s
+# `media-kickstart` (and only when an `RSEMU_*` variable names one), and write
+# the frames they check as PNGs through its `display-png`.
+rsemu-host = { version = "0.2", features = ["media-kickstart", "display-png"] }
+
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
 # `no_std` build. A dependent names exactly the components it wants; every
