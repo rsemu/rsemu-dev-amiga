@@ -16,36 +16,60 @@ browser frontend over all of them.
 
 ## Using it
 
+Add these dependencies to `Cargo.toml`.
+
 ```toml
 [dependencies]
-rsemu-core = { version = "0.2", features = ["std"] }
-rsemu-dev-amiga = { version = "0.2", features = ["std"] }
+rsemu-core = "0.2"
+rsemu-dev-amiga = { version = "0.2", features = ["dev-amiga", "dev-mos8520"] }
 ```
 
-A device family is used through `rsemu_core::machine::Catalog`:
+Put this in `src/main.rs` and run `cargo run` to check the registered classes.
 
-```rust,ignore
-let mut catalog = rsemu_core::machine::Catalog::new();
-rsemu_dev_amiga::register(&mut catalog)?;
+```rust
+use rsemu_core::machine::Catalog;
+
+fn main() -> rsemu_core::Result<()> {
+    let mut catalog = Catalog::new();
+    rsemu_dev_amiga::register(&mut catalog)?;
+    assert!(catalog.registry().get("amiga.agnus").is_some());
+    assert!(catalog.registry().get("mos.8520").is_some());
+    Ok(())
+}
 ```
 
-Every component is a Cargo feature, with the same name as in `rsemu`. This
-crate's own: `dev-amiga`, `dev-amiga-floppy`, `dev-amiga-gayle`, `dev-amiga-ide`, `dev-mos8520`, `machine-amiga-a1200`, `machine-amiga-a3000`, `machine-amiga-a4000`, `machine-amiga-a4000t`, `machine-amiga-a500`, `machine-amiga-a500plus`, `machine-amiga-a600` …. A feature that names a component of another rsemu
-crate turns that crate on with it. `std` is a default feature;
-`--no-default-features` is the `no_std + alloc` build.
+The crate's `register` function calls `amiga::register` for `dev-amiga`
+and `mos::register` for `dev-mos8520`. Call either module directly to
+register just that family.
 
-Depends on: `rsemu-core`, `rsemu-cpu-m68k`, `rsemu-dev-storage`.
+Component features include `dev-amiga`, `dev-amiga-floppy`, `dev-amiga-gayle`,
+`dev-amiga-ide`, `dev-mos8520`, `machine-amiga-a1200`, `machine-amiga-a3000`,
+`machine-amiga-a4000`, `machine-amiga-a4000t`, `machine-amiga-a500`,
+`machine-amiga-a500plus`, `machine-amiga-a600`.
+The only default feature is `std`. See [Cargo.toml](Cargo.toml) for the full
+feature list. For a `no_std` build with `alloc`, set `default-features = false`
+on both dependencies and keep the component features you need.
+
+The rsemu dependencies declared by this crate are `rsemu-core`,
+`rsemu-cpu-m68k`, `rsemu-dev-storage`.
 
 ## Developing
 
-The rsemu crates are developed side by side, without a Cargo workspace. Clone
-[rsemu-dev](https://github.com/rsemu/rsemu-dev) and run its `clone-all.sh` and
-`gen-patch.py`: they check out every crate next to each other and write a
-`.cargo/config.toml` in the parent directory whose `[patch.crates-io]` points
-each `rsemu-*` dependency at its local checkout.
+Clone [rsemu-dev](https://github.com/rsemu/rsemu-dev) and run these commands
+from its root.
 
-Design rules, provenance rules and commit conventions are rsemu's:
-[CLAUDE.md](https://github.com/rsemu/rsemu/blob/master/CLAUDE.md).
+```sh
+./clone-all.sh
+cd crates/rsemu-dev-amiga
+cargo test --all-features
+```
+
+The script checks out the crates side by side and writes
+`crates/.cargo/config.toml`. Run Cargo inside the crate directory to use
+the local dependencies. Each checkout has its own Git history.
+
+See [the project guidelines](https://github.com/rsemu/rsemu/blob/master/CLAUDE.md)
+for design rules, source provenance and commit conventions.
 
 ## License
 
