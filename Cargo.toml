@@ -36,7 +36,7 @@ exclude = [
 [dependencies]
 rsemu-core = { version = "0.2.3", default-features = false }
 rsemu-cpu-m68k = { version = "0.2", default-features = false, optional = true }
-rsemu-dev-storage = { version = "0.2", default-features = false }
+rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 
 [dev-dependencies]
 # The board tests that take a real Kickstart load it through `rsemu-host`'s
@@ -204,7 +204,7 @@ default = ["std"]
 # System Specification* §2.4 (Tables 2-5 and 2-6); no emulator source, no AROS
 # source and no Kickstart disassembly was consulted (ROADMAP.md §1). It is why
 # this feature pulls in `dev-wd33c93`, the chip behind its window.
-dev-amiga = ["rsemu-dev-storage/dev-disc", "rsemu-dev-storage/dev-wd33c93", "rsemu-core/dev-medium", "rsemu-dev-storage/dev-scsi"]
+dev-amiga = ["dep:rsemu-dev-storage", "rsemu-dev-storage/dev-disc", "rsemu-dev-storage/dev-wd33c93", "rsemu-core/dev-medium", "rsemu-dev-storage/dev-scsi"]
 
 # An Amiga floppy drive (src/dev/amiga/floppy.rs): the mechanism the two CIAs
 # drive -- the motor flop clocked by select, step and direction with the
@@ -354,7 +354,7 @@ machine-amiga-cd32 = ["rsemu-cpu-m68k", "rsemu-cpu-m68k/cpu-m68k", "dev-amiga", 
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
-std = ["rsemu-core/std", "rsemu-cpu-m68k?/std", "rsemu-dev-storage/std"]
+std = ["rsemu-core/std", "rsemu-cpu-m68k?/std", "rsemu-dev-storage?/std"]
 
 # The optional dependency on `rsemu-cpu-m68k`, turned on by the features that need it.
 rsemu-cpu-m68k = ["dep:rsemu-cpu-m68k"]
