@@ -6,16 +6,16 @@
 //! `CONTR` and `ISTR` mean bit by bit, and that a data phase reaches memory.
 
 use super::*;
-use crate::core::props::{Media, Props, Value};
-use crate::core::space::{RamStore, RequesterId, UnassignedPolicy};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::value::Width;
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-use crate::dev::scsi::{self, DiskDevice};
-use crate::dev::wd33c93::{self, Wd33c93};
 use alloc::vec;
 use alloc::vec::Vec;
+use rsemu_core::props::{Media, Props, Value};
+use rsemu_core::space::{RamStore, RequesterId, UnassignedPolicy};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::value::Width;
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+use rsemu_dev_storage::scsi::{self, DiskDevice};
+use rsemu_dev_storage::wd33c93::{self, Wd33c93};
 
 const BASE: u64 = 0x00DD_0000;
 const BLOCK: usize = 512;
@@ -55,7 +55,7 @@ struct Rig {
 }
 
 fn rig_with(disk: bool) -> Rig {
-    let hosts = Arc::new(crate::core::hosts::HostObjects::new());
+    let hosts = Arc::new(rsemu_core::hosts::HostObjects::new());
     let mut image = vec![0u8; BLOCKS as usize * BLOCK];
     for (n, block) in image.chunks_mut(BLOCK).enumerate() {
         block.fill(n as u8);
@@ -562,7 +562,7 @@ fn a_reset_stops_dma_and_puts_every_register_back() {
 /// meet there.
 #[test]
 fn a_named_bus_is_how_the_controller_and_the_target_meet() {
-    let hosts = Arc::new(crate::core::hosts::HostObjects::new());
+    let hosts = Arc::new(rsemu_core::hosts::HostObjects::new());
     let disk = DiskDevice::new(
         &Props::new()
             .with("image", Value::Media(Media::new("hd0", vec![0u8; 8 * 512])))

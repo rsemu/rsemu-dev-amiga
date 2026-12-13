@@ -6,12 +6,12 @@
 //! file's private constants.
 
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Drive, Wire, WireId};
-use crate::dev::amiga::custom::Custom;
-use crate::dev::amiga::regs;
-use crate::host::chardev::CharPort;
+use crate::amiga::custom::Custom;
+use crate::amiga::regs;
 use alloc::vec;
+use rsemu_core::host::chardev::CharPort;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Drive, Wire, WireId};
 
 // -- offsets, from Appendix B -------------------------------------------------
 
@@ -412,9 +412,9 @@ impl WireSink for LockingSink {
 #[cfg(feature = "dev-mos8520")]
 #[test]
 fn a_cia_interrupt_reaches_the_level_wires_without_nesting_device_locks() {
-    use crate::core::space::{AddressSpace, MemAttrs};
-    use crate::core::value::Width;
-    use crate::dev::mos::Cia;
+    use crate::mos::Cia;
+    use rsemu_core::space::{AddressSpace, MemAttrs};
+    use rsemu_core::value::Width;
 
     // The rank checker is live in this build (`cfg(test)`), which an
     // integration test built without every feature is not: a chip that drove
@@ -1205,7 +1205,7 @@ fn a_snapshot_of_a_running_channel_with_no_words_left_is_given_one() {
 
 #[test]
 fn the_class_needs_its_register_space_and_says_what_it_has() {
-    use crate::core::props::{Link, Value};
+    use rsemu_core::props::{Link, Value};
     let props = Props::new().with("custom", Value::Link(Link::new("custom").unwrap()));
     assert!(Paula::new(&props).is_ok());
     assert!(Paula::new(&Props::new()).is_err(), "no `custom`");

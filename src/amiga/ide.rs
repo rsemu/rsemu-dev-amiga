@@ -5,7 +5,7 @@
 //! and a handful of buffers — and what stands between the processor and an AT
 //! bus drive is a chip select, three address lines and an interrupt input,
 //! exactly as on the A600. Where it differs from
-//! [`crate::dev::amiga::gayle`] is *where*, and that difference is the whole
+//! [`crate::amiga::gayle`] is *where*, and that difference is the whole
 //! reason this is a separate file rather than a property on that one:
 //!
 //! | | A600 / A1200 (Gayle) | A4000 |
@@ -101,7 +101,7 @@
 //!
 //! # `MemAttrs::debug`
 //!
-//! As in [`crate::dev::amiga::gayle`] and [`crate::dev::pc::ide`]: a debug
+//! As in [`crate::amiga::gayle`] and [`rsemu_dev_pc::ide`](https://github.com/rsemu/rsemu-dev-pc/blob/master/src/ide.rs): a debug
 //! read of Status or Data is passed to the drive as a flag and neither
 //! acknowledges nor advances anything, Alternate Status and the interrupt
 //! register have no side effect to begin with, and a debug write is refused.
@@ -116,17 +116,17 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::dev::ata::bays::{self, Bay};
-use crate::dev::ata::disk::{AtaDisk, Reg};
-use crate::machine::realize::Instance;
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
+use rsemu_dev_storage::ata::bays::{self, Bay};
+use rsemu_dev_storage::ata::disk::{AtaDisk, Reg};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "amiga.ide";
@@ -442,8 +442,8 @@ impl AmigaIde {
 
     /// The drive in one of the two positions, if there is one.
     #[must_use]
-    pub fn drive(&self, position: crate::dev::ata::Position) -> Option<Arc<AtaDisk>> {
-        let index = usize::from(position == crate::dev::ata::Position::Device1);
+    pub fn drive(&self, position: rsemu_dev_storage::ata::Position) -> Option<Arc<AtaDisk>> {
+        let index = usize::from(position == rsemu_dev_storage::ata::Position::Device1);
         self.port.bays[index].drive()
     }
 
@@ -535,7 +535,7 @@ impl Instance for AmigaIde {}
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -544,7 +544,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(AmigaIde::new(props)?)))
 }
 

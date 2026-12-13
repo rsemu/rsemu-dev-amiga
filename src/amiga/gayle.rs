@@ -12,9 +12,9 @@
 //!
 //! "IDE" means the controller is on the drive, so what Gayle contributes is two
 //! chip selects, a pair of strobes and an interrupt input. The drive is
-//! [`crate::dev::ata::disk`], a separate object in the machine file, and the
+//! [`rsemu_dev_storage::ata::disk`], a separate object in the machine file, and the
 //! split `src/dev/ata/mod.rs` sets holds here as it does in
-//! [`crate::dev::pc::ide`]: **this file contains no ATA command opcode, no
+//! [`rsemu_dev_pc::ide`](https://github.com/rsemu/rsemu-dev-pc/blob/master/src/ide.rs): **this file contains no ATA command opcode, no
 //! `IDENTIFY` word index and no status- or error-register bit**, and the drive
 //! contains no register offset. What is left is the decode:
 //!
@@ -70,7 +70,7 @@
 //!
 //! ## `MemAttrs::debug`
 //!
-//! As in [`crate::dev::pc::ide`]: a debug read of Status or Data is passed to
+//! As in [`rsemu_dev_pc::ide`](https://github.com/rsemu/rsemu-dev-pc/blob/master/src/ide.rs): a debug read of Status or Data is passed to
 //! the drive as a flag and neither acknowledges nor advances anything, the
 //! Alternate Status register has no side effect to begin with, and a debug
 //! write is refused.
@@ -193,21 +193,21 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region, RegionRef,
     UnassignedPolicy,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::dev::ata::bays::{self, Bay};
-use crate::dev::ata::disk::{AtaDisk, Reg};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
+use rsemu_dev_storage::ata::bays::{self, Bay};
+use rsemu_dev_storage::ata::disk::{AtaDisk, Reg};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "amiga.gayle";
@@ -360,7 +360,7 @@ pub const fn ide_decode(offset: u64) -> (Select, u8) {
 /// What `DA2`–`DA0` select in the command block.
 ///
 /// The entire ATA content of this file, and the same eight names
-/// [`crate::dev::pc::ide::register_at`] has; only where they are differs.
+/// [`rsemu_dev_pc::ide::register_at`](https://github.com/rsemu/rsemu-dev-pc/blob/master/src/ide.rs) has; only where they are differs.
 #[must_use]
 pub const fn command_register(da: u8) -> Reg {
     match da & 7 {
@@ -922,8 +922,8 @@ impl Gayle {
 
     /// The drive in one of the two positions, if there is one.
     #[must_use]
-    pub fn drive(&self, position: crate::dev::ata::Position) -> Option<Arc<AtaDisk>> {
-        let index = usize::from(position == crate::dev::ata::Position::Device1);
+    pub fn drive(&self, position: rsemu_dev_storage::ata::Position) -> Option<Arc<AtaDisk>> {
+        let index = usize::from(position == rsemu_dev_storage::ata::Position::Device1);
         self.chip.bays[index].drive()
     }
 
@@ -1115,7 +1115,7 @@ impl Instance for Gayle {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1124,7 +1124,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Gayle::new(props)?)))
 }
 

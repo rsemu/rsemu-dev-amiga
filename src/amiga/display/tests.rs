@@ -5,7 +5,7 @@ use super::*;
 /// rational of colour clocks over the 7M rate.
 #[test]
 fn a_programmed_raster_changes_the_geometry_and_the_period_stays_exact() {
-    use crate::dev::amiga::denise::{Fetch, Line, Raster, Revision, Standard};
+    use crate::amiga::denise::{Fetch, Line, Raster, Revision, Standard};
 
     let video = Arc::new(Video::with_revision(Standard::Pal, Revision::Ecs));
     // An A500's crystal over four.
@@ -51,18 +51,18 @@ fn a_programmed_raster_changes_the_geometry_and_the_period_stays_exact() {
 /// same colour register gives the same bytes.
 #[test]
 fn an_ocs_picture_comes_out_byte_for_byte_as_before() {
-    use crate::dev::amiga::denise::{Fetch, Line, Standard};
+    use crate::amiga::denise::{Fetch, Line, Standard};
 
     let video = Arc::new(Video::new(Standard::Pal));
     let scanout = DeniseScanout::new(Arc::clone(&video), None);
     // A colour written the way a copper would write it, then one pixel's
     // bytes compared against the adapter's old expansion of it.
-    let custom = crate::dev::amiga::regs::lookup(0x180).expect("COLOR00");
-    crate::dev::amiga::custom::CustomChip::write(
+    let custom = crate::amiga::regs::lookup(0x180).expect("COLOR00");
+    crate::amiga::custom::CustomChip::write(
         &*video,
         custom,
         0x0f80,
-        crate::dev::amiga::custom::Origin::cpu(),
+        crate::amiga::custom::Origin::cpu(),
     );
     for vpos in 0..313 {
         video.line(&Line {

@@ -1,5 +1,5 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// A pad with its two input pins driven directly, which is what the wire
 /// graph does on a board.

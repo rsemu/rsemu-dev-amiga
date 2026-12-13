@@ -49,9 +49,9 @@
 //! clears `OVL` is a store into a CIA register; that store arrives *through*
 //! an address space, so the topology lock is already held for reading on this
 //! very thread and
-//! [`AddressSpace::topology`](crate::core::space::AddressSpace::topology) would
+//! [`AddressSpace::topology`](rsemu_core::space::AddressSpace::topology) would
 //! deadlock against it. The documented escape —
-//! [`Deferred`](crate::core::device::Deferred) — runs after a scheduler event,
+//! [`Deferred`](rsemu_core::device::Deferred) — runs after a scheduler event,
 //! which is a whole quantum after the instruction that was supposed to change
 //! what address zero means. A decoder has neither problem, and it is also what
 //! the silicon is: Gary is combinational address decoding, not a second copy of
@@ -80,7 +80,7 @@
 //! ```
 //!
 //! Each is resolved at bind with
-//! [`BindCtx::region`](crate::machine::BindCtx::region) — the object's own
+//! [`BindCtx::region`](rsemu_core::machine::BindCtx::region) — the object's own
 //! region, the one a `map` statement naming it would place. It is *not* resolved
 //! by address, the way `st.syscfg` resolves its `boot-sources`, and that is the
 //! whole difficulty: chip RAM's only address on an Amiga is zero, and zero is
@@ -212,19 +212,19 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Media, Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Media, Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, Mapping, MemAttrs, MemOps, MemResult, RamStore, Region,
     RegionRef, RomStore, RomWrite, UnassignedPolicy,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, Ordering};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{FanIn, Level, WireId, WireSink};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, Ordering};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{FanIn, Level, WireId, WireSink};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "amiga.gary";
@@ -292,11 +292,11 @@ struct Overlay {
 /// A resolved source: one region, in a private space, at base zero.
 ///
 /// Named rather than inlined so the two fields read the same way.
-type Mutexed = crate::core::sync::Mutex<Option<Arc<AddressSpace>>>;
+type Mutexed = rsemu_core::sync::Mutex<Option<Arc<AddressSpace>>>;
 
 impl Overlay {
     fn new(len: u64) -> Overlay {
-        use crate::core::sync::LockRank;
+        use rsemu_core::sync::LockRank;
         Overlay {
             len,
             // Asserted out of reset: the CIA's port A is all inputs and the
@@ -441,7 +441,7 @@ pub struct Gary {
     ext: RegionRef,
     /// The pin, kept alive here: a net holds only a `Weak` to its sinks
     /// (`ROADMAP.md` §4.3).
-    pin: crate::core::sync::Mutex<Option<Arc<OvlPin>>>,
+    pin: rsemu_core::sync::Mutex<Option<Arc<OvlPin>>>,
 }
 
 impl Gary {
@@ -455,7 +455,7 @@ impl Gary {
     /// through its 512 KiB window, or if a property nothing here accepts was
     /// given.
     pub fn new(props: &Props) -> Result<Gary> {
-        use crate::core::sync::LockRank;
+        use rsemu_core::sync::LockRank;
         let mut r = props.reader();
         let rom_path = r.require_link("rom")?.as_str().to_string();
         let ram_path = r.require_link("ram")?.as_str().to_string();
@@ -517,7 +517,7 @@ impl Gary {
             rga,
             bank6,
             ext,
-            pin: crate::core::sync::Mutex::with_rank(LockRank::LEAF, None),
+            pin: rsemu_core::sync::Mutex::with_rank(LockRank::LEAF, None),
         })
     }
 
@@ -854,7 +854,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -863,7 +863,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Gary::new(props)?)))
 }
 

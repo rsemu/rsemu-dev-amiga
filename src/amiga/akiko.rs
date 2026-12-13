@@ -25,7 +25,7 @@
 //! no bit and no command opcode anywhere. Commodore published no hardware
 //! reference for Akiko.
 //!
-//! So this file is written the way [`super::gayle`]'s identification register
+//! So this file is written the way [`super::gayle`](https://docs.rs/rsemu-dev-amiga/latest/rsemu_dev_amiga/amiga/gayle/)'s identification register
 //! was: from **what the user's own ROM does, watched from the bus**, plus the
 //! facts that belong to the parts around Akiko rather than to anybody's
 //! emulation of it. Each section below says which of the two it is, and an
@@ -235,15 +235,15 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PropSchema};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "amiga.akiko";
@@ -960,9 +960,8 @@ impl Device for Akiko {
     }
 }
 
-/// Snapshot upgrades for `amiga.akiko`, which
-/// `crate::machine::default_migrations` calls so a save state from an older
-/// build still loads.
+/// [`crate::register`] installs these snapshot upgrades for `amiga.akiko`
+/// so a save state from an older build still loads.
 ///
 /// # v1 -> v2: the EEPROM's bus position
 ///
@@ -976,7 +975,7 @@ impl Device for Akiko {
 /// # Errors
 ///
 /// [`Error::State`] if a step is already registered for this class.
-pub fn migrations(migrations: &mut crate::core::state::Migrations) -> Result<()> {
+pub fn migrations(migrations: &mut rsemu_core::state::Migrations) -> Result<()> {
     migrations.register(CLASS_NAME, 1, |r, out| {
         let body = r.take(r.remaining())?;
         out.extend_from_slice(body);
@@ -989,7 +988,7 @@ impl Instance for Akiko {
         let Some(path) = self.drive_path.as_deref() else {
             return Ok(());
         };
-        use crate::core::device::ExportId;
+        use rsemu_core::device::ExportId;
         let drive = ctx
             .export_as::<super::cdrom::DrivePort>(path, ExportId::CD_DRIVE)
             .map_err(|e| Error::Config {
@@ -1021,7 +1020,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1030,7 +1029,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Akiko::new(props)?)))
 }
 

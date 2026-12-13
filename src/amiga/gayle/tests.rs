@@ -8,12 +8,12 @@
 //! reads, and a snapshot.
 
 use super::*;
-use crate::core::space::RamStore;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-use crate::dev::ata::disk::{self, Identity, Position, SECTOR, default_geometry};
 use alloc::vec::Vec;
+use rsemu_core::space::RamStore;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+use rsemu_dev_storage::ata::disk::{self, Identity, Position, SECTOR, default_geometry};
 
 // ---------------------------------------------------------------------------
 // rig
@@ -658,7 +658,7 @@ fn a_snapshot_round_trips_to_identical_state() {
 
 #[test]
 fn the_properties_are_checked_and_the_schema_matches() {
-    use crate::core::props::Value;
+    use rsemu_core::props::Value;
     let mut props = Props::new();
     props.insert("master", Value::Str(String::from("a")));
     props.insert("slave", Value::Str(String::from("a")));

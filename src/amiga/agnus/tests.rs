@@ -8,12 +8,12 @@
 //! built without it would wave through.
 
 use super::*;
-use crate::core::space::{RamStore, Region, RegionRef};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Wire, WireId, WireSink};
-use crate::dev::amiga::custom::Custom;
+use crate::amiga::custom::Custom;
 use alloc::vec;
 use alloc::vec::Vec;
+use rsemu_core::space::{RamStore, Region, RegionRef};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Wire, WireId, WireSink};
 
 /// 512 KiB of chip RAM.
 const CHIP: u64 = 0x8_0000;
@@ -707,7 +707,7 @@ fn a_snapshot_mid_blit_and_mid_copper_round_trips_and_resumes_identically() {
 
 #[test]
 fn the_class_wants_its_links_and_knows_its_standards() {
-    use crate::core::props::{Link, Value};
+    use rsemu_core::props::{Link, Value};
     let links = || {
         Props::new()
             .with("custom", Value::Link(Link::new("custom").unwrap()))
@@ -732,9 +732,9 @@ fn the_class_wants_its_links_and_knows_its_standards() {
 // the joined chipset: a real Denise and a real Paula
 // ---------------------------------------------------------------------------
 
-use crate::dev::amiga::denise::{self, Video};
-use crate::dev::amiga::paula::{self, Paula};
-use crate::host::chardev::{CharDevice, CharPort};
+use crate::amiga::denise::{self, Video};
+use crate::amiga::paula::{self, Paula};
+use rsemu_core::host::chardev::{CharDevice, CharPort};
 
 /// Agnus with the two chips it drives, all three on one bus, and chip RAM.
 struct Chipset {
@@ -1335,7 +1335,7 @@ fn an_ecs_copper_has_appendix_cs_permission() {
 
 #[test]
 fn the_reach_is_the_parts_and_a_bigger_ram_is_refused() {
-    use crate::core::props::{Link, Value};
+    use rsemu_core::props::{Link, Value};
     let props = |rev: &str| {
         Props::new()
             .with("custom", Value::Link(Link::new("custom").unwrap()))
@@ -1423,7 +1423,7 @@ fn an_ecs_snapshot_round_trips_with_its_beam_and_window() {
 
 #[test]
 fn an_ecs_part_hands_denise_the_raster_it_programmed() {
-    use crate::dev::amiga::denise::Raster;
+    use crate::amiga::denise::Raster;
     let agnus = Agnus::part(Revision::Ecs { reach: ecs::MIB }, Standard::Pal);
     let custom = Custom::new(&Props::new()).unwrap();
     agnus.attach_bus(custom.bus()).unwrap();

@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// A stand-in chip that records what reached it and answers reads with a
 /// fixed pattern. Obviously not a model of anything: it exists to prove the
@@ -480,13 +480,13 @@ fn a_snapshot_round_trips_to_identical_state() {
 
 #[test]
 fn the_class_constructs_through_the_registry_and_rejects_a_typo() {
-    let mut reg = crate::core::Registry::new();
+    let mut reg = rsemu_core::Registry::new();
     register(&mut reg).unwrap();
     assert!(register(&mut reg).is_err(), "twice is a collision");
     assert_eq!(
         reg.create(CLASS_NAME, &Props::new()).unwrap().class().name,
         CLASS_NAME
     );
-    let typo = Props::new().with("agnus", crate::core::props::Value::from(1u64));
+    let typo = Props::new().with("agnus", rsemu_core::props::Value::from(1u64));
     assert!(Custom::new(&typo).is_err());
 }

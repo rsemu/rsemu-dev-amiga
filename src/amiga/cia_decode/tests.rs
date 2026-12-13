@@ -1,7 +1,7 @@
 use super::*;
-use crate::core::props::Value;
-use crate::core::space::RamStore;
-use crate::core::value::{Endian, Width};
+use rsemu_core::props::Value;
+use rsemu_core::space::RamStore;
+use rsemu_core::value::{Endian, Width};
 
 /// A sixteen-byte RAM standing in for an 8520's register block. **A
 /// placeholder**: it has no timers and no interrupt control register, and
@@ -16,7 +16,7 @@ fn props(lane: &str) -> Props {
     Props::new()
         .with(
             "chip",
-            Value::Link(crate::core::props::Link::new("cia").unwrap()),
+            Value::Link(rsemu_core::props::Link::new("cia").unwrap()),
         )
         .with("lane", Value::from(lane))
 }

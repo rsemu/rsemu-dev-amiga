@@ -5,7 +5,7 @@
 
 // Every board is optional; a build with none still compiles this module.
 #[allow(unused_imports)]
-use crate::machine::{BuiltinImage, Catalog, CatalogEntry};
+use rsemu_core::machine::{BuiltinImage, Catalog, CatalogEntry};
 
 /// A Commodore Amiga 500, when this build has the board classes.
 ///
@@ -177,50 +177,50 @@ pub static AMIGA_CD32: CatalogEntry = CatalogEntry {
 /// If a board or template of the same name and different text is already in
 /// the catalog, or registering a family fails.
 #[allow(unused_variables)]
-pub(crate) fn register(c: &mut Catalog) -> crate::core::Result<()> {
+pub(crate) fn register(c: &mut Catalog) -> rsemu_core::Result<()> {
     #[cfg(feature = "machine-amiga-a500")]
     {
-        crate::cpu::m68k::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
         c.add_machine(&AMIGA_A500)?;
     }
     #[cfg(feature = "machine-amiga-a600")]
     {
-        crate::cpu::m68k::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&AMIGA_A600)?;
     }
     #[cfg(feature = "machine-amiga-a1200")]
     {
-        crate::cpu::m68k::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&AMIGA_A1200)?;
     }
     #[cfg(feature = "machine-amiga-a3000")]
     {
-        crate::cpu::m68k::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&AMIGA_A3000)?;
     }
     #[cfg(feature = "machine-amiga-a4000")]
     {
-        crate::cpu::m68k::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&AMIGA_A4000)?;
     }
     #[cfg(feature = "machine-amiga-a4000t")]
     {
-        crate::cpu::m68k::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&AMIGA_A4000T)?;
     }
     #[cfg(feature = "machine-amiga-a500plus")]
     {
-        crate::cpu::m68k::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
         c.add_machine(&AMIGA_A500PLUS)?;
     }
     #[cfg(feature = "machine-amiga-cd32")]
     {
-        crate::cpu::m68k::register(c)?;
+        rsemu_cpu_m68k::register(c)?;
         c.add_machine(&AMIGA_CD32)?;
     }
     Ok(())

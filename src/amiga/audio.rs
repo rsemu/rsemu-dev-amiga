@@ -7,7 +7,7 @@
 //! # The rate
 //!
 //! One stereo frame every [`AUDIO_SAMPLE_DIVISOR`] colour clocks
-//! ([`dev::amiga::paula`](crate::dev::amiga::paula), which argues for that
+//! ([`dev::amiga::paula`](crate::amiga::paula), which argues for that
 //! divisor), so a PAL A500 produces 3 546 895 / 32 = 110 840.46875 frames a
 //! second — not an integer, which is exactly what [`StreamInfo`]'s rational is
 //! for, and not a constant either: it is resolved from the machine's clock
@@ -47,12 +47,12 @@
 //! board rather than in Paula, the switchable one is switched by CIA-A's `PA1`
 //! while this seam's stage is fixed when the resampler is built, and the
 //! Hardware Reference Manual gives neither corner. `dev::amiga::paula`'s module
-//! documentation has the full argument, and [`gb`](crate::dev::gb::audio) set the
+//! documentation has the full argument, and [`gb`](https://github.com/rsemu/rsemu-dev-gb/blob/master/src/audio.rs) set the
 //! precedent: a corner nobody measured would be an invented measurement.
 //!
 //! # Getting hold of the chip
 //!
-//! Exactly as [`audio::gb::capture`](crate::dev::gb::audio::capture) gets hold of a DMG's
+//! Exactly as [`audio::gb::capture`](https://github.com/rsemu/rsemu-dev-gb/blob/master/src/audio.rs) gets hold of a DMG's
 //! APU, and for the same reason: `machine::build` hands back `Arc<dyn Device>`
 //! and `Device` keeps `Any` out of its supertrait chain on purpose, so the host
 //! takes its handle at the one moment the concrete type exists —
@@ -61,8 +61,8 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::dev::amiga::paula::{AUDIO_SAMPLE_DIVISOR, Paula};
-use crate::host::audio::{AudioSource, SampleFormat, StreamInfo, gcd};
+use crate::amiga::paula::{AUDIO_SAMPLE_DIVISOR, Paula};
+use rsemu_core::host::audio::{AudioSource, SampleFormat, StreamInfo, gcd};
 
 /// A PAL Amiga's colour clock, in hertz: `clk / 8` of the 28.375160 MHz
 /// crystal, which the manual writes as 3.546895 MHz (Chapter 5, and the
@@ -138,10 +138,10 @@ fn scale(sum: i16) -> i16 {
 /// machine. See the module docs: a seam, not a design.
 pub mod capture {
     use super::{AUDIO_SAMPLE_DIVISOR, Arc, Paula, PaulaAudio};
-    use crate::core::error::Result;
-    use crate::core::hosts::{Captured, HostKind, HostObjects};
-    use crate::dev::amiga::paula::CLASS_NAME;
-    use crate::machine::{BuildOptions, Machine};
+    use crate::amiga::paula::CLASS_NAME;
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{Captured, HostKind, HostObjects};
+    use rsemu_core::machine::{BuildOptions, Machine};
 
     /// Replace `amiga.paula`'s constructor in `options` with one that keeps a
     /// handle and switches recording on.
@@ -159,7 +159,7 @@ pub mod capture {
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if something else has already claimed this
+    /// [`rsemu_core::Error::Config`] if something else has already claimed this
     /// build's capture table.
     pub fn install(options: &mut BuildOptions) -> Result<()> {
         let seen: Arc<Captured<Paula>> =
@@ -213,19 +213,19 @@ pub mod capture {
     }
 }
 
-/// This adapter's [`AudioHook`](crate::host::audio::AudioHook): how a
+/// This adapter's [`AudioHook`](rsemu_core::host::audio::AudioHook): how a
 /// frontend finds Paula's sound without naming the family.
-pub const HOOK: crate::host::audio::AudioHook =
-    crate::host::audio::AudioHook::new("amiga.paula", install_hook, take_hook);
+pub const HOOK: rsemu_core::host::audio::AudioHook =
+    rsemu_core::host::audio::AudioHook::new("amiga.paula", install_hook, take_hook);
 
 /// [`HOOK`]'s `install`: only when somebody is listening. The interception's
 /// one effect on the machine is to switch the chip's `record` flag on, which
 /// the shipped machine files leave off, and a ring nobody drains is work for
 /// nothing. Nothing guest-visible either way.
 fn install_hook(
-    options: &mut crate::machine::BuildOptions,
-    request: &crate::host::audio::AudioRequest,
-) -> crate::core::error::Result<()> {
+    options: &mut rsemu_core::machine::BuildOptions,
+    request: &rsemu_core::host::audio::AudioRequest,
+) -> rsemu_core::error::Result<()> {
     if request.listening {
         capture::install(options)
     } else {
@@ -235,11 +235,11 @@ fn install_hook(
 
 /// [`HOOK`]'s `take`: the adapter, boxed.
 fn take_hook(
-    hosts: &crate::core::hosts::HostObjects,
-    machine: &crate::machine::Machine,
-) -> Option<alloc::boxed::Box<dyn crate::host::audio::AudioSource>> {
+    hosts: &rsemu_core::hosts::HostObjects,
+    machine: &rsemu_core::machine::Machine,
+) -> Option<alloc::boxed::Box<dyn rsemu_core::host::audio::AudioSource>> {
     capture::take(hosts, machine).map(|s| {
-        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn crate::host::audio::AudioSource>
+        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn rsemu_core::host::audio::AudioSource>
     })
 }
 

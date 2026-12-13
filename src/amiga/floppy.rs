@@ -119,18 +119,18 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::dev::medium::{self, Medium};
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
 };
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{Drive, FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::dev::medium::{self, Medium};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{Drive, FanIn, Level, Resolve, WireId, WireSink, WireSource};
 
 use super::adf;
 use super::paula::{DiskDrive, FAST_CELL_TICKS, PaulaPort, WeakPaulaPort};
@@ -797,7 +797,7 @@ impl Floppy {
         };
         let disk = match (supplied, image) {
             (Some(medium), image) => {
-                let name = image.map_or("image", crate::core::props::Media::name);
+                let name = image.map_or("image", rsemu_core::props::Media::name);
                 let mut disk = disk_on(&*medium, name)?;
                 disk.write_protected = protected || medium.is_read_only();
                 *drive.shared.medium.lock() = Some(medium);
@@ -1236,7 +1236,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1245,7 +1245,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Floppy::new(props)?)))
 }
 

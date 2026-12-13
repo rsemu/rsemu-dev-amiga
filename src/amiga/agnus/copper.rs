@@ -238,7 +238,7 @@ impl Copper {
     /// everything from `$3E` up (`regs::ecs_copper_may_write`).
     pub fn halt_if_refused(&mut self, offset: u16, danger: bool, ecs: bool) -> bool {
         let refused = if ecs {
-            !crate::dev::amiga::regs::ecs_copper_may_write(offset, danger)
+            !crate::amiga::regs::ecs_copper_may_write(offset, danger)
         } else {
             offset < 0x40 || (offset < 0x80 && !danger)
         };

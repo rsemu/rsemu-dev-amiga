@@ -15,7 +15,7 @@
 //!
 //! # What a disc is, and which images this reads
 //!
-//! [`crate::dev::disc`], and not one line of it is here. Sector layout — 2048
+//! [`rsemu_dev_storage::disc`], and not one line of it is here. Sector layout — 2048
 //! bytes of user data or 2352-byte raw frames, told apart by ECMA-130 §14.1's
 //! sync pattern — Mode 1 and Mode 2 Form 1 user-data extraction, the
 //! minute/second/frame conversion with §20's 150-frame lead-in, and the
@@ -33,7 +33,7 @@
 //! # Speed
 //!
 //! "Double speed", 150 frames a second doubled, is recorded in
-//! [`FRAMES_PER_SECOND`](crate::dev::disc::FRAMES_PER_SECOND) and used by
+//! [`FRAMES_PER_SECOND`](rsemu_dev_storage::disc::FRAMES_PER_SECOND) and used by
 //! nothing: no command reaches this drive (see [`super::akiko`]), so there is
 //! no transfer whose duration it could set. It is written down next to the
 //! machine because the first command that ever arrives will want it.
@@ -50,18 +50,18 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::dev::medium::{self, Medium};
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind,
 };
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::RamStore;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::dev::disc::{Disc, Layout, Toc, USER_BYTES};
-use crate::dev::medium::{self, Medium};
-use crate::machine::realize::Instance;
-use crate::machine::validate::{ClassSchema, PropSchema};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::RamStore;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_dev_storage::disc::{Disc, Layout, Toc, USER_BYTES};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "amiga.cd";
@@ -361,7 +361,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -370,7 +370,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(CdRom::new(props)?)))
 }
 

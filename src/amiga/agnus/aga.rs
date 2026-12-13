@@ -14,7 +14,7 @@
 //! is silent the comment says so and says what was chosen instead. **No
 //! emulator source of any licence was consulted**, nor any FPGA
 //! reimplementation; the document was fetched on its own. Lisa's half of the
-//! same document is read in `crate::dev::amiga::denise`'s `aga` module —
+//! same document is read in `crate::amiga::denise`'s `aga` module —
 //! private, so this cannot link to it — and that module's ledger is worth
 //! reading beside this one.
 //!
@@ -200,7 +200,7 @@ pub const fn sprite_fetches_on(fmode: u16, sprpos: u16, vpos: u16) -> bool {
 }
 
 /// The words of one sprite transfer, left-justified in a `u64` for
-/// [`Video::sprite_dma`](crate::dev::amiga::denise::Video::sprite_dma).
+/// [`Video::sprite_dma`](crate::amiga::denise::Video::sprite_dma).
 ///
 /// "The MSB is output first, and is therefore always on the left" (§4,
 /// `BPLxDAT`, and `SPRxDATA`'s page says the same of sprites: "serially

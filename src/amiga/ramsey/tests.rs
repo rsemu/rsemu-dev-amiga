@@ -1,11 +1,11 @@
 //! Ramsey's two registers, at the addresses the A3000 decodes them at.
 
 use super::*;
-use crate::core::props::{Props, Value};
-use crate::core::space::{AddressSpace, UnassignedPolicy};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::value::Width;
 use alloc::vec::Vec;
+use rsemu_core::props::{Props, Value};
+use rsemu_core::space::{AddressSpace, UnassignedPolicy};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::value::Width;
 
 /// What an undriven byte reads: the floating-bus byte the access carries.
 const FLOAT: u8 = 0xA5;

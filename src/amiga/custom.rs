@@ -33,7 +33,7 @@
 //! `amiga.custom` publishes an [`Arc<CustomBus>`](CustomBus) as
 //! [`ExportId::CUSTOM_BUS`]. A chip names it with a link-valued property, picks
 //! it up in its own `bind` with
-//! [`BindCtx::export_as`](crate::machine::BindCtx::export_as), and calls
+//! [`BindCtx::export_as`](rsemu_core::machine::BindCtx::export_as), and calls
 //! [`CustomBus::attach`] with an `Arc<dyn CustomChip>` of its own register
 //! block. The consumer names its source in the machine file, which is the rule
 //! (`ROADMAP.md` §4.4) and the reason a two-Agnus board would be an error
@@ -170,15 +170,15 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::Props;
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::value::{Endian, Width};
-use crate::machine::realize::Instance;
-use crate::machine::validate::ClassSchema;
+use rsemu_core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::machine::validate::ClassSchema;
+use rsemu_core::props::Props;
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::value::{Endian, Width};
 
 use super::dma::ChipDataBus;
 use super::regs::{self, ChipId, Reg, SPAN, copper_may_write, ecs_copper_may_write};
@@ -778,7 +778,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -787,7 +787,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Custom::new(props)?)))
 }
 

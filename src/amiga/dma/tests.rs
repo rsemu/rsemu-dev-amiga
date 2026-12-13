@@ -1,5 +1,5 @@
 use super::*;
-use crate::core::space::{RamStore, Region};
+use rsemu_core::space::{RamStore, Region};
 
 fn with_ram(len: u64) -> ChipDma {
     let dma = ChipDma::new();

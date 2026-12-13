@@ -38,7 +38,7 @@ fn keys_the_amiga_lacks_send_nothing() {
 #[cfg(feature = "dev-amiga")]
 #[test]
 fn a_shifted_character_brings_its_own_shift_unless_one_is_held() {
-    use crate::dev::amiga::keyboard::code::KEY_UP;
+    use crate::amiga::keyboard::code::KEY_UP;
     let mut map = AmigaKeyMap::new();
     assert_eq!(map.encode(Keysym::from_ascii(b'!'), true), [0x60, 0x01]);
     assert_eq!(

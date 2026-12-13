@@ -1,9 +1,9 @@
 use super::*;
-use crate::core::props::{Link, Value};
-use crate::core::space::RegionKind;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::vec;
 use alloc::vec::Vec;
+use rsemu_core::props::{Link, Value};
+use rsemu_core::space::RegionKind;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 const SIZE: u64 = 0x1000;
 
@@ -244,7 +244,7 @@ fn a_snapshot_round_trips_to_identical_state() {
 
 // -- bank 6 and the extended-ROM window ---------------------------------
 
-use crate::core::value::Width;
+use rsemu_core::value::Width;
 
 const K: u64 = 1024;
 const BANK6: u64 = 0xC0_0000;

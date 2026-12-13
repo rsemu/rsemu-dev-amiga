@@ -115,7 +115,7 @@
 //! # Serial
 //!
 //! A UART timed by `SERPER` and joined to a host character port
-//! ([`host::chardev`](crate::host::chardev), named by `port`). A word written
+//! ([`host::chardev`](rsemu_core::host::chardev), named by `port`). A word written
 //! to `SERDAT` is sent after one start bit, least significant bit first, until
 //! the highest one bit — which is how the manual's stop bits work — and the
 //! low eight bits reach the host when the frame ends. `TBE` is set in `INTREQ`
@@ -176,7 +176,7 @@
 //! its pair: an 8-bit signed sample and a volume of 0 to 64 (Chapter 5: 64, and
 //! any value with bit 6 set, are full level), twice over. A frame is therefore
 //! in ±16 384, which is the analogue sum and not a host sample; turning it into
-//! one is [`host::audio::amiga`](crate::host::audio::amiga)'s job.
+//! one is [`audio`](crate::amiga::audio)'s job.
 //!
 //! Frames are produced only while `record` is set, bounded by
 //! [`AUDIO_RING_FRAMES`], and **derived state**: absent from the snapshot,
@@ -189,7 +189,7 @@
 //! it passes a fixed RC low-pass and then the switchable "LED" low-pass, which
 //! CIA-A's `PA1` — the pin that also drives the power LED — switches in and
 //! out. Neither is modelled, and neither is declared as a
-//! [`Pole`](crate::host::audio::Pole), for three reasons:
+//! [`Pole`](rsemu_core::host::audio::Pole), for three reasons:
 //!
 //! * they are **on the board, not in the chip**, and the corners differ between
 //!   an A1000, an A500 and an A1200, so a corner declared by this class would
@@ -267,18 +267,18 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
 };
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::host::chardev::{CharDevice, ports};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::host::chardev::{CharDevice, ports};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
 
 use super::custom::{CustomBus, CustomChip, Driver, Origin};
 use super::regs::{ChipId, Reg};
@@ -2350,7 +2350,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -2359,7 +2359,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Paula::new(props)?)))
 }
 

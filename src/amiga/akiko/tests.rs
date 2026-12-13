@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::vec::Vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 fn akiko() -> Akiko {
     Akiko::bare()
@@ -526,8 +526,8 @@ fn a_v1_chunk_loads_into_this_build_with_the_bus_idle() {
     let reader = StateReader::new(&v1).unwrap();
     let chunk = reader
         .load("akiko", CLASS_NAME, STATE_VERSION, &{
-            let mut m = crate::core::state::Migrations::new();
-            crate::dev::amiga::akiko::migrations(&mut m).expect("the component's migrations");
+            let mut m = rsemu_core::state::Migrations::new();
+            crate::amiga::akiko::migrations(&mut m).expect("the component's migrations");
             m
         })
         .unwrap();

@@ -42,8 +42,8 @@
 //! "blitter finished". Agnus calls [`PaulaPort::request`] with each on the count
 //! it happens.
 
-use crate::dev::amiga::dma::{ChipDma, DmaChannel};
-use crate::dev::amiga::paula::PaulaPort;
+use crate::amiga::dma::{ChipDma, DmaChannel};
+use crate::amiga::paula::PaulaPort;
 
 /// The `DMACON` bits whose channels have a slot served by [`serve`].
 pub const SLOT_CHANNELS: u16 = DmaChannel::DISK.0

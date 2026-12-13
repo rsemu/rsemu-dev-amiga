@@ -1,6 +1,6 @@
 use super::*;
-use crate::host::chardev::CharPort;
 use alloc::string::String;
+use rsemu_core::host::chardev::CharPort;
 
 fn chip() -> Arc<Paula> {
     Arc::new(Paula::with_port(

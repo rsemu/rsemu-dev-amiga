@@ -93,7 +93,7 @@
 //!
 //! ## Why Denise is not a `Panel`
 //!
-//! [`dev::lcd::panel`](crate::dev::lcd::panel) is for a controller that
+//! [`dev::lcd::panel`](https://github.com/rsemu/rsemu-dev-display/blob/master/src/lcd/panel.rs) is for a controller that
 //! **holds** a picture and refreshes it on an oscillator nothing can observe:
 //! its `generation` counts content changes and deliberately is not a frame
 //! count, and its host adapter reports no frame rate. Denise is the opposite on
@@ -235,16 +235,16 @@ use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
 };
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink};
 
 use super::custom::{CustomBus, CustomChip, Origin};
 use super::regs::{ChipId, Reg};
@@ -923,7 +923,7 @@ impl Regs {
     /// (T) bit." (AA specification, §4, `COLORx`.)
     ///
     /// So a `LOCT = 0` write of nibble `n` to a gun gives `n × 17`, which is
-    /// the same expansion [`crate::host::display::amiga::rgb12_to_rgb888`]
+    /// the same expansion [`crate::amiga::display::rgb12_to_rgb888`]
     /// makes for an 8362 — an AA part loaded from an old copper list shows
     /// exactly the 8362's colours.
     fn write_palette(&mut self, offset: u16, value: u16) {
@@ -2466,7 +2466,7 @@ impl Device for Denise {
 impl Instance for Denise {
     fn bind(&self, ctx: &BindCtx<'_>) -> Result<()> {
         let bus =
-            ctx.export_as::<CustomBus>(&self.custom, crate::core::device::ExportId::CUSTOM_BUS)?;
+            ctx.export_as::<CustomBus>(&self.custom, rsemu_core::device::ExportId::CUSTOM_BUS)?;
         bus.attach(Arc::clone(&self.video) as Arc<dyn CustomChip>)?;
         *self.video.bus.lock() = Arc::downgrade(&bus);
         Ok(())
@@ -2506,7 +2506,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -2515,7 +2515,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Denise::new(props)?)))
 }
 

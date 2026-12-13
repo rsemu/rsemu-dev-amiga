@@ -9,9 +9,9 @@
 //! low-resolution pixel: the unit Lisa's picture columns are in.
 
 use super::super::*;
-use crate::core::props::{Link, Value};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::dev::amiga::regs;
+use crate::amiga::regs;
+use rsemu_core::props::{Link, Value};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// A PAL line's length in colour clocks.
 const CLOCKS: u16 = 227;

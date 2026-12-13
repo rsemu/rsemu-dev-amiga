@@ -16,9 +16,9 @@
 //! Carried a **line at a time** rather than a word at a time: when the beam
 //! leaves a line, Agnus hands Denise that line's words for every enabled plane
 //! and the count its fetch began on, through
-//! [`Video::line`](crate::dev::amiga::denise::Video::line), and when a field
+//! [`Video::line`](crate::amiga::denise::Video::line), and when a field
 //! begins it says so with
-//! [`Video::field`](crate::dev::amiga::denise::Video::field) before any
+//! [`Video::field`](crate::amiga::denise::Video::field) before any
 //! position in the new field is reported. That is the contract `amiga.denise`
 //! defines.
 //!
@@ -402,7 +402,7 @@ impl State {
     ///
     /// Sixteen bits go through the register bus, as they always have. A wider
     /// transfer does not fit a `u16`, so it goes through
-    /// [`Video::sprite_dma`](crate::dev::amiga::denise::Video::sprite_dma)
+    /// [`Video::sprite_dma`](crate::amiga::denise::Video::sprite_dma)
     /// instead — left-justified, and queued in the outbox behind whatever this
     /// slot wrote through the bus.
     fn sprite_data(&mut self, x: usize, mem: &mut Chip<'_>) {

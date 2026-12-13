@@ -18,8 +18,8 @@
 //! | `cdrom` | the CD32's CD-ROM drive — a disc of 2048-byte user data or 2352-byte frames, and a one-track table of contents |
 //! | `agnus` | Agnus — the beam counters and sync, `DMACON`, the copper, the blitter, and every DMA transfer |
 //! | [`paula`] | Paula — interrupts onto the 68000's levels, the disk controller, the UART, the four audio channels |
-//! | [`floppy`] | `dev-amiga-floppy`: a floppy drive — the mechanism on the CIA ports, raw MFM cells for Paula |
-//! | [`adf`] | `dev-amiga-floppy`: not a class — an ADF's sectors encoded as the MFM tracks `trackdisk.device` reads, and decoded back |
+//! | [`floppy`](https://docs.rs/rsemu-dev-amiga/latest/rsemu_dev_amiga/amiga/floppy/) | `dev-amiga-floppy`: a floppy drive — the mechanism on the CIA ports, raw MFM cells for Paula |
+//! | [`adf`](https://docs.rs/rsemu-dev-amiga/latest/rsemu_dev_amiga/amiga/adf/) | `dev-amiga-floppy`: not a class — an ADF's sectors encoded as the MFM tracks `trackdisk.device` reads, and decoded back |
 //! | `denise` | Denise — the colour table, playfields, sprites and collisions, driven a line at a time by whatever counts the beam |
 //! | `keyboard` | the keyboard — Appendix G's `KCLK`/`KDAT` protocol, keyed from the host through the record/replay seam |
 //! | `mouse` | the mouse — host motion as quadrature transitions for Denise's counters, and three buttons |
@@ -57,8 +57,8 @@
 //! Deliberately absent from this module: where a disk image comes from (a
 //! file, an Amiga Forever disc — `host::media::adf`), the serial port's host
 //! end and the video output's, which are host adapters. What an image *means*
-//! to the drive is here, in [`adf`]. The 8520s
-//! are `mos.8520` in [`dev::mos`](crate::dev::mos). The custom register space
+//! to the drive is here, in [`adf`](https://docs.rs/rsemu-dev-amiga/latest/rsemu_dev_amiga/amiga/adf/). The 8520s
+//! are `mos.8520` in [`dev::mos`](https://docs.rs/rsemu-dev-amiga/latest/rsemu_dev_amiga/mos/). The custom register space
 //! answers and counts what it could not route
 //! ([`custom::CustomBus::unclaimed`]), which is a measurement of how much
 //! chipset is still missing rather than a pretence that none is.
@@ -107,24 +107,24 @@ pub mod floppy;
 #[cfg_attr(docsrs, doc(cfg(feature = "dev-amiga-floppy")))]
 pub mod adf;
 
-use crate::core::error::Result;
+use rsemu_core::error::Result;
 
 pub mod machines;
 
 /// Register the Amiga family (its board and custom chips, and its CIAs) with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `dev-amiga`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `dev-amiga`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("dev-amiga", crate::VERSION, |c| {
         c.add_classes(register_classes, bind, schemas())?;
         akiko::migrations(c.migrations_mut())?;
         #[cfg(feature = "dev-mos8520")]
-        crate::dev::mos::register(c)?;
+        crate::mos::register(c)?;
         c.add_display_hook(display::HOOK);
         c.add_audio_hook(audio::HOOK);
         c.add_input_hook(input::KEYBOARD_HOOK);
@@ -139,7 +139,7 @@ pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
 /// # Errors
 ///
 /// If something already claimed one of the names.
-pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register_classes(registry: &mut rsemu_core::Registry) -> Result<()> {
     akiko::register(registry)?;
     cd32pad::register(registry)?;
     cdrom::register(registry)?;
@@ -168,7 +168,7 @@ pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If one of the classes is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     akiko::bind(bindings)?;
     cd32pad::bind(bindings)?;
     cdrom::bind(bindings)?;
@@ -194,7 +194,7 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 
 /// What the validator should know about this module's classes.
 #[must_use]
-pub fn schemas() -> alloc::vec::Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> alloc::vec::Vec<rsemu_core::machine::validate::ClassSchema> {
     #[allow(unused_mut)]
     let mut schemas = alloc::vec![cia_decode::schema(), custom::schema(), gary::schema()];
     schemas.push(akiko::schema());

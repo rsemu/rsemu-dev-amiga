@@ -75,7 +75,7 @@
 //! See [`raster`] for the rules.
 
 use super::beam::{Standard, Timing};
-use crate::dev::amiga::denise::Raster;
+use crate::amiga::denise::Raster;
 
 /// Which Agnus this is.
 ///

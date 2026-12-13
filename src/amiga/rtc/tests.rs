@@ -1,9 +1,9 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::vec::Vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 fn rtc(time: &str) -> Rtc {
-    Rtc::new(&Props::new().with("time", crate::core::props::Value::from(time))).unwrap()
+    Rtc::new(&Props::new().with("time", rsemu_core::props::Value::from(time))).unwrap()
 }
 
 /// Register `r` through the window, as the processor reads it: a byte at
@@ -48,7 +48,7 @@ fn the_date_given_is_the_date_read_in_bcd_digits_and_the_weekday_follows() {
     assert!(
         Rtc::new(&Props::new().with(
             "time",
-            crate::core::props::Value::from("2026-02-30T00:00:00")
+            rsemu_core::props::Value::from("2026-02-30T00:00:00")
         ))
         .is_err()
     );

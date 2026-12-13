@@ -7,11 +7,11 @@
 //! Tables 7-2 to 7-4 — and the comment beside it says which.
 
 use super::*;
-use crate::core::props::{Link, Value};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::dev::amiga::custom::Custom;
-use crate::dev::amiga::dma::ChipDataBus;
-use crate::dev::amiga::regs;
+use crate::amiga::custom::Custom;
+use crate::amiga::dma::ChipDataBus;
+use crate::amiga::regs;
+use rsemu_core::props::{Link, Value};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// A PAL line's length in colour clocks.
 const CLOCKS: u16 = 227;

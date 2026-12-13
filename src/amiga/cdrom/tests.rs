@@ -3,8 +3,8 @@ use super::*;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::dev::disc::{iso_image, mode1_image};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_dev_storage::disc::{iso_image, mode1_image};
 
 fn disc(bytes: Vec<u8>) -> Arc<dyn Medium> {
     super::store(&bytes)

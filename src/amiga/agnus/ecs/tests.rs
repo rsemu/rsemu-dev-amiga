@@ -15,8 +15,8 @@ fn out_of_reset_an_ecs_part_counts_like_the_original() {
         assert_eq!(timing(&r, true), Timing::from(std), "{std:?}");
         let raster = raster(&r, timing(&r, false));
         let want = Raster::standard(match std {
-            Standard::Pal => crate::dev::amiga::denise::Standard::Pal,
-            Standard::Ntsc => crate::dev::amiga::denise::Standard::Ntsc,
+            Standard::Pal => crate::amiga::denise::Standard::Pal,
+            Standard::Ntsc => crate::amiga::denise::Standard::Ntsc,
         });
         assert_eq!(raster, want, "{std:?}");
     }

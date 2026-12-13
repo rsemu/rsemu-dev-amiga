@@ -5,10 +5,10 @@
 //! business and none of these tests has a board.
 
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Wire, WireId};
 use alloc::string::ToString;
 use alloc::vec::Vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Wire, WireId};
 
 /// The register block, which is what a bus access reaches.
 fn regs(cia: &Cia) -> Arc<CiaRegs> {
@@ -838,7 +838,7 @@ fn a_snapshot_after_a_byte_was_shifted_out_is_a_fixed_point() {
 
 #[test]
 fn the_class_is_registrable_and_takes_no_properties() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     let class = registry.get(CLASS_NAME).expect("registered");
     assert_eq!(class.version, STATE_VERSION);

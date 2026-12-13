@@ -8,8 +8,8 @@
 //! was recorded when the frontend posted it, so posting again on the device's
 //! channel would record it twice.
 //!
-//! [`KeyboardSink`]: crate::host::input::KeyboardSink
-//! [`MouseSink`]: crate::host::input::MouseSink
+//! [`KeyboardSink`]: rsemu_core::host::input::KeyboardSink
+//! [`MouseSink`]: https://github.com/rsemu/rsemu-dev-usb/blob/master/src/hid/pointer.rs
 //!
 //! # The keymap
 //!
@@ -21,7 +21,7 @@
 //! which prints every key's legend beside its code, and chapter 8's list of
 //! codes `$40`-`$67`. A shifted character — `!`, `A`, `{` — is the key with
 //! that legend and a shift, synthesised when the client has not said it is
-//! holding one, exactly as [`KeyMap`](crate::host::input::KeyMap) does for an AT keyboard.
+//! holding one, exactly as [`KeyMap`](rsemu_core::host::input::KeyMap) does for an AT keyboard.
 //!
 //! Host keys the Amiga has no key for, and what happens to them:
 //!
@@ -41,11 +41,11 @@
 #[cfg(feature = "dev-amiga")]
 use alloc::sync::Arc;
 
+use rsemu_core::host::input::Keysym;
 #[cfg(feature = "dev-amiga")]
-use crate::core::sync::Mutex;
-use crate::host::input::Keysym;
+use rsemu_core::host::input::{InputEvent, InputSink};
 #[cfg(feature = "dev-amiga")]
-use crate::host::input::{InputEvent, InputSink};
+use rsemu_core::sync::Mutex;
 
 /// An Amiga key: its raw code, and whether the legend asked for is the shifted
 /// one.
@@ -78,7 +78,7 @@ pub const LEFT_SHIFT: u8 = 0x60;
 
 /// Where a keysym is on a USA Amiga keyboard, or `None` for a key it lacks.
 ///
-/// A `match`, like [`set2`](crate::host::input::set2), so each line can be checked against
+/// A `match`, like [`set2`](rsemu_core::host::input::set2), so each line can be checked against
 /// the matrix table.
 #[must_use]
 #[allow(clippy::too_many_lines)]
@@ -227,7 +227,7 @@ impl AmigaKeyMap {
     /// produces, in order. Empty for a key the Amiga does not have.
     #[must_use]
     pub fn encode(&mut self, keysym: Keysym, down: bool) -> alloc::vec::Vec<u8> {
-        use crate::dev::amiga::keyboard::code::KEY_UP;
+        use crate::amiga::keyboard::code::KEY_UP;
         let mut out = alloc::vec::Vec::new();
         let Some(key) = rawkey(keysym) else {
             return out;
@@ -255,7 +255,7 @@ impl AmigaKeyMap {
 #[cfg(feature = "dev-amiga")]
 #[derive(Debug)]
 pub struct AmigaKeyboardSink {
-    keyboard: Arc<crate::dev::amiga::keyboard::Keyboard>,
+    keyboard: Arc<crate::amiga::keyboard::Keyboard>,
     map: Mutex<AmigaKeyMap>,
 }
 
@@ -263,7 +263,7 @@ pub struct AmigaKeyboardSink {
 impl AmigaKeyboardSink {
     /// Type on `keyboard`.
     #[must_use]
-    pub fn new(keyboard: Arc<crate::dev::amiga::keyboard::Keyboard>) -> AmigaKeyboardSink {
+    pub fn new(keyboard: Arc<crate::amiga::keyboard::Keyboard>) -> AmigaKeyboardSink {
         AmigaKeyboardSink {
             keyboard,
             map: Mutex::new(AmigaKeyMap::new()),
@@ -272,8 +272,8 @@ impl AmigaKeyboardSink {
 
     /// Type on the first Amiga keyboard this build opened, if it has one.
     #[must_use]
-    pub fn open(hosts: &crate::core::hosts::HostObjects) -> Option<AmigaKeyboardSink> {
-        use crate::dev::amiga::keyboard::keys;
+    pub fn open(hosts: &rsemu_core::hosts::HostObjects) -> Option<AmigaKeyboardSink> {
+        use crate::amiga::keyboard::keys;
         let name = keys::names(hosts).into_iter().next()?;
         let keyboard = keys::get(hosts, &name).ok().flatten()?;
         Some(AmigaKeyboardSink::new(keyboard))
@@ -321,14 +321,14 @@ pub const PIXELS_PER_COUNT: i64 = 1;
 
 /// An [`InputSink`] that moves an `amiga.mouse`.
 ///
-/// Converts as [`MouseSink`](crate::host::input::MouseSink) does — keeps the last position
+/// Converts as [`MouseSink`](https://github.com/rsemu/rsemu-dev-usb/blob/master/src/hid/pointer.rs) does — keeps the last position
 /// and sends the difference, the first event only establishing where the
 /// pointer is — and carries the part of a delta smaller than one count so slow
 /// movement is not lost.
 #[cfg(feature = "dev-amiga")]
 #[derive(Debug)]
 pub struct AmigaMouseSink {
-    mouse: Arc<crate::dev::amiga::mouse::Mouse>,
+    mouse: Arc<crate::amiga::mouse::Mouse>,
     /// Where the pointer was last reported, in framebuffer pixels, and the
     /// buttons then held.
     at: Mutex<Option<(i64, i64, u8)>>,
@@ -338,7 +338,7 @@ pub struct AmigaMouseSink {
 impl AmigaMouseSink {
     /// Move `mouse`.
     #[must_use]
-    pub fn new(mouse: Arc<crate::dev::amiga::mouse::Mouse>) -> AmigaMouseSink {
+    pub fn new(mouse: Arc<crate::amiga::mouse::Mouse>) -> AmigaMouseSink {
         AmigaMouseSink {
             mouse,
             at: Mutex::new(None),
@@ -347,8 +347,8 @@ impl AmigaMouseSink {
 
     /// Move the first Amiga mouse this build opened, if it has one.
     #[must_use]
-    pub fn open(hosts: &crate::core::hosts::HostObjects) -> Option<AmigaMouseSink> {
-        use crate::dev::amiga::mouse::mice;
+    pub fn open(hosts: &rsemu_core::hosts::HostObjects) -> Option<AmigaMouseSink> {
+        use crate::amiga::mouse::mice;
         let name = mice::names(hosts).into_iter().next()?;
         let mouse = mice::get(hosts, &name).ok().flatten()?;
         Some(AmigaMouseSink::new(mouse))
@@ -388,40 +388,43 @@ impl InputSink for AmigaMouseSink {
     }
 }
 
-/// The [`InputHook`](crate::host::input::InputHook) for an Amiga's keyboard: how a
+/// The [`InputHook`](rsemu_core::host::input::InputHook) for an Amiga's keyboard: how a
 /// frontend finds this sink without naming the family.
 #[cfg(feature = "dev-amiga")]
-pub const KEYBOARD_HOOK: crate::host::input::InputHook = crate::host::input::InputHook::new(
-    "amiga.keyboard",
-    crate::host::input::InputHook::PERIPHERAL,
-    open_keyboard_hook,
-);
+pub const KEYBOARD_HOOK: rsemu_core::host::input::InputHook =
+    rsemu_core::host::input::InputHook::new(
+        "amiga.keyboard",
+        rsemu_core::host::input::InputHook::PERIPHERAL,
+        open_keyboard_hook,
+    );
 
 /// [`KEYBOARD_HOOK`]'s `open`.
 #[cfg(feature = "dev-amiga")]
 fn open_keyboard_hook(
-    hosts: &crate::core::hosts::HostObjects,
-) -> Option<alloc::sync::Arc<dyn crate::host::input::InputSink>> {
-    AmigaKeyboardSink::open(hosts)
-        .map(|s| alloc::sync::Arc::new(s) as alloc::sync::Arc<dyn crate::host::input::InputSink>)
+    hosts: &rsemu_core::hosts::HostObjects,
+) -> Option<alloc::sync::Arc<dyn rsemu_core::host::input::InputSink>> {
+    AmigaKeyboardSink::open(hosts).map(|s| {
+        alloc::sync::Arc::new(s) as alloc::sync::Arc<dyn rsemu_core::host::input::InputSink>
+    })
 }
 
-/// The [`InputHook`](crate::host::input::InputHook) for an Amiga's mouse: how a
+/// The [`InputHook`](rsemu_core::host::input::InputHook) for an Amiga's mouse: how a
 /// frontend finds this sink without naming the family.
 #[cfg(feature = "dev-amiga")]
-pub const MOUSE_HOOK: crate::host::input::InputHook = crate::host::input::InputHook::new(
+pub const MOUSE_HOOK: rsemu_core::host::input::InputHook = rsemu_core::host::input::InputHook::new(
     "amiga.mouse",
-    crate::host::input::InputHook::PERIPHERAL,
+    rsemu_core::host::input::InputHook::PERIPHERAL,
     open_mouse_hook,
 );
 
 /// [`MOUSE_HOOK`]'s `open`.
 #[cfg(feature = "dev-amiga")]
 fn open_mouse_hook(
-    hosts: &crate::core::hosts::HostObjects,
-) -> Option<alloc::sync::Arc<dyn crate::host::input::InputSink>> {
-    AmigaMouseSink::open(hosts)
-        .map(|s| alloc::sync::Arc::new(s) as alloc::sync::Arc<dyn crate::host::input::InputSink>)
+    hosts: &rsemu_core::hosts::HostObjects,
+) -> Option<alloc::sync::Arc<dyn rsemu_core::host::input::InputSink>> {
+    AmigaMouseSink::open(hosts).map(|s| {
+        alloc::sync::Arc::new(s) as alloc::sync::Arc<dyn rsemu_core::host::input::InputSink>
+    })
 }
 
 #[cfg(test)]

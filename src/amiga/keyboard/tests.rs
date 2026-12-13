@@ -40,11 +40,11 @@ fn a_keyboard_on_no_cable_still_keeps_time_and_state() {
 #[cfg(feature = "dev-mos8520")]
 mod against_an_8520 {
     use super::*;
-    use crate::core::space::{AddressSpace, MemAttrs};
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-    use crate::core::value::Width;
-    use crate::core::wire::{Pull, Wire};
-    use crate::dev::mos::Cia;
+    use crate::mos::Cia;
+    use rsemu_core::space::{AddressSpace, MemAttrs};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::value::Width;
+    use rsemu_core::wire::{Pull, Wire};
 
     /// `CRA` bit 6: the serial port shifts out.
     const SPMODE: u8 = 0x40;

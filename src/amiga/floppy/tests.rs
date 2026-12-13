@@ -1,11 +1,11 @@
 //! The drive's own tests: Table 8-5 and Appendix E's connector, pin by pin.
 
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Pull, Wire};
-use crate::dev::amiga::custom::{Custom, Origin};
-use crate::dev::amiga::paula::Paula;
-use crate::host::chardev::{CharDevice, CharPort};
+use crate::amiga::custom::{Custom, Origin};
+use crate::amiga::paula::Paula;
+use rsemu_core::host::chardev::{CharDevice, CharPort};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Pull, Wire};
 
 struct Rig {
     drive: Floppy,
@@ -287,9 +287,9 @@ fn writes_land_under_the_head_unless_the_tab_is_open() {
 #[cfg(feature = "dev-mos8520")]
 #[test]
 fn cia_port_b_drives_the_drive_and_the_drive_drives_cia_port_a_without_nesting_locks() {
-    use crate::core::space::{AddressSpace, MemAttrs};
-    use crate::core::value::Width;
-    use crate::dev::mos::Cia;
+    use crate::mos::Cia;
+    use rsemu_core::space::{AddressSpace, MemAttrs};
+    use rsemu_core::value::Width;
 
     // The rank checker is live here. CIA-B's refresh drives MTR* and SEL0*
     // into the drive, whose update drives RDY* into CIA-A and tells Paula,
@@ -401,7 +401,7 @@ fn a_reset_turns_the_motor_off_and_leaves_the_mechanics_alone() {
 
 #[test]
 fn the_class_names_its_controller_and_its_pins() {
-    use crate::core::props::{Link, Value};
+    use rsemu_core::props::{Link, Value};
     let props = Props::new().with("paula", Value::Link(Link::new("paula").unwrap()));
     assert!(Floppy::new(&props).is_ok());
     assert!(Floppy::new(&Props::new()).is_err());
@@ -413,7 +413,7 @@ fn the_class_names_its_controller_and_its_pins() {
     let with = |bytes: Vec<u8>| {
         props
             .clone()
-            .with("image", crate::core::props::Media::new("df0", bytes))
+            .with("image", rsemu_core::props::Media::new("df0", bytes))
             .with("write-protected", Value::Bool(true))
     };
     let loaded = Floppy::new(&with(raw)).unwrap().disk().expect("a disk");
@@ -453,8 +453,8 @@ fn adf_image() -> Vec<u8> {
 
 /// Props for a drive whose `df0` slot holds `bytes`, in a build whose host
 /// objects are `hosts`.
-fn props_with(bytes: Vec<u8>, hosts: Option<Arc<crate::core::HostObjects>>) -> Props {
-    use crate::core::props::{Link, Media, Value};
+fn props_with(bytes: Vec<u8>, hosts: Option<Arc<rsemu_core::HostObjects>>) -> Props {
+    use rsemu_core::props::{Link, Media, Value};
     let props = Props::new()
         .with("paula", Value::Link(Link::new("paula").unwrap()))
         .with("image", Media::new("df0", bytes));
@@ -465,9 +465,9 @@ fn props_with(bytes: Vec<u8>, hosts: Option<Arc<crate::core::HostObjects>>) -> P
 }
 
 /// A drive whose disk is an ADF medium, and the medium.
-fn backed_drive(image: &[u8]) -> (Floppy, Arc<crate::core::space::RamStore>) {
-    let hosts = Arc::new(crate::core::HostObjects::new());
-    let store = Arc::new(crate::core::space::RamStore::new(adf::ADF_BYTES as u64));
+fn backed_drive(image: &[u8]) -> (Floppy, Arc<rsemu_core::space::RamStore>) {
+    let hosts = Arc::new(rsemu_core::HostObjects::new());
+    let store = Arc::new(rsemu_core::space::RamStore::new(adf::ADF_BYTES as u64));
     Medium::write_at(&*store, 0, image).unwrap();
     assert!(medium::install(&hosts, "df0", Arc::clone(&store) as Arc<dyn Medium>).unwrap());
     let drive = Floppy::new(&props_with(Vec::new(), Some(hosts))).expect("a drive");
@@ -575,8 +575,8 @@ fn bytes_in_a_slot_are_a_copy_and_a_flush_has_nothing_to_say() {
 
 #[test]
 fn a_medium_that_is_not_an_adf_is_refused_by_name() {
-    let hosts = Arc::new(crate::core::HostObjects::new());
-    let store: Arc<dyn Medium> = Arc::new(crate::core::space::RamStore::new(1024));
+    let hosts = Arc::new(rsemu_core::HostObjects::new());
+    let store: Arc<dyn Medium> = Arc::new(rsemu_core::space::RamStore::new(1024));
     assert!(medium::install(&hosts, "df0", store).unwrap());
     let e = Floppy::new(&props_with(Vec::new(), Some(hosts)))
         .unwrap_err()

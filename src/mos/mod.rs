@@ -23,14 +23,14 @@ pub mod cia;
 pub use cia::Cia;
 
 /// Register the MOS 8520 CIA with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `dev-mos`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `dev-mos`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("dev-mos", crate::VERSION, |c| {
         c.add_classes(register_classes, bind, schemas())?;
         Ok(())
@@ -41,8 +41,8 @@ pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if a name is already claimed.
-pub fn register_classes(registry: &mut crate::core::Registry) -> crate::core::Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if a name is already claimed.
+pub fn register_classes(registry: &mut rsemu_core::Registry) -> rsemu_core::Result<()> {
     cia::register(registry)
 }
 
@@ -51,12 +51,12 @@ pub fn register_classes(registry: &mut crate::core::Registry) -> crate::core::Re
 /// # Errors
 ///
 /// As [`register`].
-pub fn bind(bindings: &mut crate::machine::Bindings) -> crate::core::Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> rsemu_core::Result<()> {
     cia::bind(bindings)
 }
 
 /// Every class's validator schema.
 #[must_use]
-pub fn schemas() -> alloc::vec::Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> alloc::vec::Vec<rsemu_core::machine::validate::ClassSchema> {
     alloc::vec![cia::schema()]
 }

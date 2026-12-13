@@ -2,7 +2,7 @@
 //!
 //! An A3000 has two chips where an A2091 card has two chips: a **WD33C93A**,
 //! which is the SCSI bus interface controller and lives in
-//! [`crate::dev::wd33c93`], and Commodore's own **DMAC**, which is a bus master
+//! [`rsemu_dev_storage::wd33c93`], and Commodore's own **DMAC**, which is a bus master
 //! that moves a data phase's bytes between the SCSI chip and 32-bit memory.
 //! This is the second of the two, and it contains **no SCSI register and no
 //! SCSI command**: it decodes addresses, counts bytes into memory and passes
@@ -94,7 +94,7 @@
 //! It documents the enhanced part *and* states which rows the A3000's own has,
 //! which is why it is the citation for a board that shipped first.
 //! *WD33C93A SCSI Bus Interface Controller*, Western Digital, for what is
-//! behind `SASR` and `SCMD` — see [`crate::dev::wd33c93`].
+//! behind `SASR` and `SCMD` — see [`rsemu_dev_storage::wd33c93`].
 //!
 //! **No emulator source, no AROS source and no Kickstart disassembly was
 //! consulted** (`CLAUDE.md`, provenance).
@@ -108,19 +108,19 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 
-use crate::core::device::{Device, DeviceClass, ExportId, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, ExportId, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region, RegionRef, RequesterId,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::dev::wd33c93::{ControllerPort, DmaPort};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
+use rsemu_dev_storage::wd33c93::{ControllerPort, DmaPort};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "amiga.sdmac";
@@ -217,7 +217,7 @@ pub const FE: u32 = 0x01;
 
 /// Where this chip's registers sit in the ranked lock order.
 ///
-/// Below [`crate::dev::wd33c93::CHIP_RANK`], because a register write here
+/// Below [`rsemu_dev_storage::wd33c93::CHIP_RANK`], because a register write here
 /// forwards into the controller, and above nothing in particular: the DMA port
 /// takes it and then writes guest memory with it released.
 pub const REGS_RANK: LockRank = LockRank::new(0x4b80);
@@ -831,7 +831,7 @@ impl Instance for Sdmac {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -840,7 +840,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Sdmac::new(props)?)))
 }
 

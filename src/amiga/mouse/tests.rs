@@ -4,8 +4,8 @@
 use super::*;
 use alloc::vec::Vec;
 
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Level, Pull, Wire, WireId, WireSink};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Level, Pull, Wire, WireId, WireSink};
 
 /// What the seven output pins are doing, as a wire would tell a sink.
 #[derive(Debug, Default)]
@@ -64,7 +64,7 @@ fn counting_up_walks_the_gray_code_and_idle_is_every_pin_released() {
 
 #[test]
 fn denise_reads_the_phase_back_as_the_counter_low_bits() {
-    use crate::dev::amiga::denise::quadrature_bits;
+    use crate::amiga::denise::quadrature_bits;
     for p in 0..4u8 {
         let (pin_low, q_low) = phase_pins(p);
         assert_eq!(quadrature_bits(!pin_low, !q_low), p);

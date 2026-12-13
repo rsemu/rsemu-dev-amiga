@@ -13,7 +13,7 @@
 //!
 //! # Why this is not `host::display::panel`
 //!
-//! `crate::dev::amiga::denise` has the argument at length: a smart panel's
+//! `crate::amiga::denise` has the argument at length: a smart panel's
 //! counter counts content changes and it has no frame rate, while Denise emits
 //! a field every 20 ms whether or not anything changed and a host has to
 //! advance the machine by exactly one field to see the next one. So
@@ -61,8 +61,8 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::dev::amiga::denise::Video;
-use crate::host::display::{PixelFormat, Scanout, Surface, SurfaceInfo};
+use crate::amiga::denise::Video;
+use rsemu_core::host::display::{PixelFormat, Scanout, Surface, SurfaceInfo};
 
 /// Four bits of gun to eight bits of channel: `n × 17` maps `0..=15` exactly
 /// onto `0..=255`.
@@ -155,17 +155,17 @@ pub mod capture {
     use alloc::sync::Arc;
 
     use super::DeniseScanout;
-    use crate::core::error::Result;
-    use crate::core::hosts::{Captured, HostKind, HostObjects};
-    use crate::dev::amiga::denise::{CLASS_NAME, Denise, Video};
-    use crate::machine::{BuildOptions, Machine};
+    use crate::amiga::denise::{CLASS_NAME, Denise, Video};
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{Captured, HostKind, HostObjects};
+    use rsemu_core::machine::{BuildOptions, Machine};
 
     /// Replace `amiga.denise`'s constructor in `options` with one that keeps a
     /// handle, leaving every other class alone.
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if something else has already claimed this
+    /// [`rsemu_core::Error::Config`] if something else has already claimed this
     /// build's capture table.
     pub fn install(options: &mut BuildOptions) -> Result<()> {
         let seen: Arc<Captured<Video>> =
@@ -205,22 +205,24 @@ pub mod capture {
     }
 }
 
-/// This adapter's [`DisplayHook`](crate::host::display::DisplayHook): how a
+/// This adapter's [`DisplayHook`](rsemu_core::host::display::DisplayHook): how a
 /// frontend finds Denise's picture without naming the family.
-pub const HOOK: crate::host::display::DisplayHook = crate::host::display::DisplayHook::new(
-    "amiga.denise",
-    crate::host::display::DisplayHook::VIDEO,
-    capture::install,
-    take_hook,
-);
+pub const HOOK: rsemu_core::host::display::DisplayHook =
+    rsemu_core::host::display::DisplayHook::new(
+        "amiga.denise",
+        rsemu_core::host::display::DisplayHook::VIDEO,
+        capture::install,
+        take_hook,
+    );
 
 /// [`HOOK`]'s `take`: the adapter, boxed.
 fn take_hook(
-    hosts: &crate::core::hosts::HostObjects,
-    machine: &crate::machine::Machine,
-) -> Option<alloc::boxed::Box<dyn crate::host::display::Scanout>> {
-    capture::take(hosts, machine)
-        .map(|s| alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn crate::host::display::Scanout>)
+    hosts: &rsemu_core::hosts::HostObjects,
+    machine: &rsemu_core::machine::Machine,
+) -> Option<alloc::boxed::Box<dyn rsemu_core::host::display::Scanout>> {
+    capture::take(hosts, machine).map(|s| {
+        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn rsemu_core::host::display::Scanout>
+    })
 }
 
 #[cfg(test)]

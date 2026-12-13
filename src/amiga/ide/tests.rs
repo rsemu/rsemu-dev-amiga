@@ -7,12 +7,12 @@
 //! `debug` reads and a snapshot round trip.
 
 use super::*;
-use crate::core::space::{AddressSpace, UnassignedPolicy};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-use crate::dev::ata::disk::{self, Identity, Position, SECTOR, default_geometry};
 use alloc::vec::Vec;
+use rsemu_core::space::{AddressSpace, UnassignedPolicy};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+use rsemu_dev_storage::ata::disk::{self, Identity, Position, SECTOR, default_geometry};
 
 // ---------------------------------------------------------------------------
 // rig

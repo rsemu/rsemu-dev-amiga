@@ -34,7 +34,7 @@
 //! A slot is served with Paula's lock free to be taken, so it cannot run under
 //! Agnus's; everything it touches is here, in atomics.
 //!
-//! It is also published, as [`ExportId::CHIP_DMA`](crate::core::device::ExportId::CHIP_DMA),
+//! It is also published, as [`ExportId::CHIP_DMA`](rsemu_core::device::ExportId::CHIP_DMA),
 //! for a test, a debugger or a monitor that wants to look at what Agnus's DMA
 //! sees:
 //!
@@ -78,8 +78,8 @@
 use ::core::fmt;
 use alloc::sync::Arc;
 
-use crate::core::space::{AddressSpace, MemAttrs};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::space::{AddressSpace, MemAttrs};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
 
 /// One DMA channel, as its `DMACON` enable bit.
 ///
@@ -207,7 +207,7 @@ pub struct BeamPosition {
 ///
 /// A board with no DMA engine at all has no [`ChipDataBus`] and reads zero
 /// throughout;
-/// [`CustomBus::unclaimed`](crate::dev::amiga::custom::CustomBus::unclaimed)
+/// [`CustomBus::unclaimed`](crate::amiga::custom::CustomBus::unclaimed)
 /// counts every read that fell back to any of this.
 ///
 /// # What is not modelled
@@ -302,7 +302,7 @@ pub struct ChipDma {
     /// Transfers that addressed something chip RAM did not answer.
     faults: AtomicU64,
     /// `D15`–`D0`, as the last cycle left them. Shared with
-    /// [`CustomBus`](crate::dev::amiga::custom::CustomBus), which answers a
+    /// [`CustomBus`](crate::amiga::custom::CustomBus), which answers a
     /// read of a write-only register out of it.
     data: Arc<ChipDataBus>,
 }
